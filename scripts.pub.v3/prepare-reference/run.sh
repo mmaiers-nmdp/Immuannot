@@ -1,4 +1,15 @@
 
+## Legacy convenience script.
+##
+## For reproducible gfe-graph integration, prefer:
+##
+##   bash prepare-refdata.sh \
+##     --hla-dat /path/to/hla.dat \
+##     --kir-dat /path/to/kir.dat \
+##     --outdir /path/to/Data-HLA-<release>
+##
+## This script downloads "Latest" and renames files to hard-coded versions.
+
 ## dowbload the latest kir.dat from https://github.com/ANHIG/IPDKIR
 wget https://raw.githubusercontent.com/ANHIG/IPDKIR/refs/heads/Latest/kir.dat
 ## download the latest hla.dat from https://github.com/ANHIG/IMGTHLA

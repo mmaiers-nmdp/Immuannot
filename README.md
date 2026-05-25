@@ -170,6 +170,74 @@ Immuannot would output file "test-run.gtf.gz" for annotation and a folder named
 
 [\[top\]](#content)
 
+# Docker
+
+This branch includes a Docker build for running Immuannot as a contained
+minimap2 worker. The image installs minimap2 from the base distribution, copies
+the local `scripts.pub.v3` pipeline into `/opt/immuannot/scripts`, and downloads
+the Zenodo `Data-2024Feb02` reference bundle into `/refdata`.
+
+Build:
+
+```bash
+docker build -t immuannot:gfe-graph .
+```
+
+Run the bundled example:
+
+```bash
+cd example
+IMMUANNOT_IMAGE=immuannot:gfe-graph ./docker-run.sh
+```
+
+Run directly:
+
+```bash
+docker run --rm \
+  -u "$(id -u):$(id -g)" \
+  -v "$PWD/example:/example" \
+  immuannot:gfe-graph \
+  -c /example/test.fa.gz \
+  -r /refdata/Data-2024Feb02 \
+  -o /example/immuannot-out \
+  -t 3
+```
+
+The default image bakes the reference bundle for convenience. For production
+workers, prefer mounting reference data read-only and making the reference
+version explicit in the caller.
+
+## Preparing Reference Data From DAT Files
+
+The bundled Zenodo reference data is convenient, but reproducible API work should
+use explicit IPD release inputs. This branch includes a parameterized wrapper for
+building an Immuannot reference directory from mounted DAT files:
+
+```bash
+bash scripts.pub.v3/prepare-reference/prepare-refdata.sh \
+  --hla-dat /path/to/3640.hla.dat \
+  --kir-dat /path/to/kir.dat \
+  --outdir /path/to/Data-HLA-3640
+```
+
+The wrapper calls `scripts.pub.v3/predata.sh` and appends the bundled curated
+DRB3 records by default. Use `--no-curated-drb3` to skip those records.
+
+Inside the Docker image, mount DAT files and an output directory:
+
+```bash
+docker run --rm \
+  -u "$(id -u):$(id -g)" \
+  -v "$PWD/dat:/dat:ro" \
+  -v "$PWD/refdata:/refdata" \
+  --entrypoint bash \
+  immuannot:gfe-graph \
+  /opt/immuannot/scripts/prepare-reference/prepare-refdata.sh \
+  --hla-dat /dat/3640.hla.dat \
+  --kir-dat /dat/kir.dat \
+  --outdir /refdata/Data-HLA-3640
+```
+
 # Limitations
 
 Because Immuannot is mainly based on gene sequence alignment, except for C4 gene, a novel gene may not be reported if it is largely different from the reference data sequences.

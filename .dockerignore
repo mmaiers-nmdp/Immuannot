@@ -1,0 +1,10 @@
+.git
+.DS_Store
+**/.DS_Store
+tmp
+mod
+Data-*
+*.gtf.gz
+*.paf.gz
+*.fai
+__pycache__
